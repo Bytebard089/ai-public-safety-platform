@@ -690,91 +690,6 @@ mark.flag { border-radius: 2px; padding: 0 2px; box-decoration-break: clone; }
 
 .export-row { display: flex; gap: 10px; margin-top: 16px; }
 
-/* ── Counterfeit currency ── */
-.currency-layout {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start;
-}
-
-.drop-zone {
-  border: 2px dashed var(--line); border-radius: var(--radius);
-  padding: 40px 24px; text-align: center;
-  cursor: pointer; transition: border-color var(--transition), background var(--transition);
-  background: var(--paper);
-}
-.drop-zone:hover, .drop-zone.drag-over {
-  border-color: var(--navy); background: var(--manila);
-}
-.drop-icon { font-size: 2.2rem; display: block; margin-bottom: 10px; }
-.drop-title { font-family: var(--font-mono); font-weight: 700; color: var(--navy); margin: 0 0 4px; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.drop-sub { font-size: 0.82rem; color: var(--ink-muted); margin: 0; }
-
-.currency-result { display: flex; flex-direction: column; gap: 14px; }
-
-.cv-verdict {
-  padding: 16px 18px; border-radius: var(--radius);
-  font-family: var(--font-mono);
-}
-.cv-verdict.genuine    { background: rgba(31,122,77,0.12); border: 1px solid var(--low); }
-.cv-verdict.suspect    { background: rgba(181,117,14,0.12); border: 1px solid var(--medium); }
-.cv-verdict.counterfeit { background: rgba(166,27,27,0.12); border: 1px solid var(--high); }
-.cv-verdict-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); display: block; margin-bottom: 4px; }
-.cv-verdict-text  { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
-.cv-prob { font-size: 0.75rem; color: var(--ink-muted); margin-top: 3px; }
-
-.cv-checks { display: flex; flex-direction: column; gap: 8px; }
-.cv-check-row {
-  display: flex; align-items: center; gap: 10px;
-  background: var(--paper); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 10px 12px;
-  font-size: 0.82rem;
-}
-.cv-check-icon { font-size: 1rem; flex-shrink: 0; }
-.cv-check-name { flex: 1; font-family: var(--font-mono); color: var(--ink); font-size: 0.78rem; }
-.cv-check-conf {
-  font-family: var(--font-mono); font-size: 0.72rem;
-  color: var(--ink-muted); margin-left: auto;
-}
-
-.cv-arch-note {
-  background: var(--manila); border: 1px solid var(--line);
-  border-radius: var(--radius); padding: 12px 14px;
-  font-size: 0.78rem; color: var(--ink-muted); line-height: 1.55;
-  font-family: var(--font-mono);
-}
-
-.preview-img {
-  width: 100%; max-height: 180px; object-fit: contain;
-  border: 1px solid var(--line); border-radius: var(--radius);
-  background: white;
-}
-
-/* ── Architecture diagram embed ── */
-.arch-wrap {
-  background: var(--navy-deep); border-radius: var(--radius);
-  padding: 20px; margin-top: 20px;
-  font-family: var(--font-mono);
-}
-.arch-title {
-  color: var(--brass-light); font-size: 0.68rem;
-  text-transform: uppercase; letter-spacing: 0.1em;
-  margin-bottom: 16px; display: block;
-}
-.arch-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 2px; }
-.arch-col { display: flex; flex-direction: column; gap: 2px; }
-.arch-cell {
-  background: rgba(255,255,255,0.06); border-radius: 3px;
-  padding: 9px 10px; font-size: 0.67rem; color: rgba(255,255,255,0.75);
-  line-height: 1.4;
-}
-.arch-cell.accent { background: rgba(181,117,14,0.25); color: var(--brass-light); }
-.arch-cell.new { border: 1px solid rgba(34,197,94,0.4); }
-.arch-col-label {
-  font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.09em;
-  color: rgba(255,255,255,0.35); text-align: center;
-  padding: 4px 0; margin-bottom: 4px;
-}
-.arch-arrow { color: var(--brass-light); text-align: center; font-size: 0.9rem; padding: 6px 0; }
-
 /* ── Footer ── */
 .footer {
   margin-top: 32px; font-size: 0.73rem;
@@ -796,7 +711,5 @@ mark.flag { border-radius: 2px; padding: 0 2px; box-decoration-break: clone; }
   .score-value { font-size: 2.1rem; }
   .geo-layout { grid-template-columns: 1fr; }
   .intel-grid { grid-template-columns: 1fr; }
-  .currency-layout { grid-template-columns: 1fr; }
-  .arch-grid { grid-template-columns: 1fr 1fr; }
   .graph-stats { grid-template-columns: 1fr; }
 }

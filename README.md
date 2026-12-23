@@ -1,6 +1,6 @@
 # Scam Shield — Digital Public Safety Intelligence Platform
 
-A local-first public safety platform designed for real-time digital arrest scam classification, graph-based fraud ring detection, geospatial crime mapping, and counterfeit currency verification.
+A local-first public safety platform designed for real-time digital arrest scam classification, graph-based fraud ring detection, and geospatial crime mapping.
 
 ---
 
@@ -12,9 +12,9 @@ Access the live web application: [https://ai-public-safety-platform-nine.vercel.
 
 ## Problem Statement & Impact
 
-India registered **1.14 million cybercrime complaints in 2023** (a 60% YoY increase). According to the Ministry of Home Affairs (MHA), "digital arrest" scams—where transnational fraud syndicates impersonate central agencies (CBI, ED, Customs) over video calls—defrauded citizens of over **₹1,776 crore** in the first nine months of 2024 alone. Concurrently, the RBI flagged record Fake Indian Currency Note (FICN) seizures where counterfeit ₹500 notes defeat routine manual bank verification.
+India registered **1.14 million cybercrime complaints in 2023** (a 60% YoY increase). According to the Ministry of Home Affairs (MHA), "digital arrest" scams—where transnational fraud syndicates impersonate central agencies (CBI, ED, Customs) over video calls—defrauded citizens of over **₹1,776 crore** in the first nine months of 2024 alone.
 
-**Scam Shield** addresses these challenges by providing law enforcement and citizens with an integrated digital intelligence platform.
+**Scam Shield** addresses these challenges by giving citizens an integrated digital intelligence platform.
 
 ---
 
@@ -25,8 +25,7 @@ India registered **1.14 million cybercrime complaints in 2023** (a 60% YoY incre
 | **Scam Detection Engine** | Hybrid Regex Rule Matrix + Local Mistral 7B LLM | Real-time classification of call/chat transcripts with risk scoring (0–100), character-level evidence highlighting, and automated draft report generation for `cybercrime.gov.in`. |
 | **Fraud Network Intelligence** | Bipartite Graph Clustering via NetworkX | Maps shared infrastructure (phone numbers, UPI IDs, bank accounts, case IDs) across citizen reports to reveal multi-victim fraud syndicates. |
 | **Geospatial Heatmap** | Weighted Spatial Aggregation with Ring Boosting | City-level incident aggregation applying severity multipliers (3× high, 2× medium) and a 5× multiplier for organized ring membership to prioritize tactical response. |
-| **Intel Package Exporter** | Schema-Versioned Deterministic JSON Exporter | Produces court-admissible, auditable evidence packages adhering to NCRB standards with explicit labeling of machine-learning reasoning. |
-| **Counterfeit Currency Shield** | 5-Stage Computer Vision Pipeline | Microprint legibility, security thread HSV analysis, serial format validation, UV fluorescence frequency check, and bleed-line spacing evaluation. |
+| **Intel Package Exporter** | Schema-Versioned Deterministic JSON Exporter | Exports a structured draft summary to support a `cybercrime.gov.in` report, with AI-generated text explicitly labelled. Not certified evidence. |
 
 ---
 
@@ -34,7 +33,7 @@ India registered **1.14 million cybercrime complaints in 2023** (a 60% YoY incre
 
 ```text
                                ┌──────────────────────────────────────────┐
-                               │       Citizen & Law Enforcement UX       │
+                               │                Citizen UX                │
                                │  (React 18 + Vite + SVG Geo Intelligence)│
                                └────────────────────┬─────────────────────┘
                                                     │
@@ -52,8 +51,7 @@ India registered **1.14 million cybercrime complaints in 2023** (a 60% YoY incre
 │  ┌──────────────────────────────────────────────────────────────────────────────┴─────────────┐  │
 │  │                         Graph Intelligence & Evidence Pipeline                             │  │
 │  │   - Bipartite NetworkX Graph Clustering                                                    │  │
-│  │   - Deterministic Intel Package Generator (Court-Admissible)                               │  │
-│  │   - Computer Vision Currency Analysis Pipeline (PIL + NumPy)                              │  │
+│  │   - Deterministic Intel Package Generator                                                  │  │
 │  └────────────────────────────────────────────────────────────────────────────────────────────┘  │
 └──────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -77,7 +75,7 @@ Evaluated against a curated, balanced dataset of **238 annotated transcripts** (
 
 ## Tech Stack
 
-- **Backend:** Python 3.11, FastAPI, Uvicorn, Pydantic v2, NetworkX, Matplotlib, NumPy, Pillow, Scikit-Learn
+- **Backend:** Python 3.11, FastAPI, Uvicorn, Pydantic v2, NetworkX, Matplotlib, Scikit-Learn
 - **Frontend:** React 18, Vite, Vanilla CSS, Custom SVG Projections
 - **AI / Model:** Local Ollama runner with Mistral 7B (privacy-preserving air-gapped deployment)
 - **Deployment:** Render (Backend Docker Container), Vercel (Frontend Static Host)
@@ -132,8 +130,7 @@ Open `http://localhost:5173` in your browser.
 | `POST /report` | `POST` | Generate official cybercrime incident draft |
 | `GET /graph/demo` | `GET` | Retrieve network graph and detected fraud rings |
 | `GET /geo/heatmap` | `GET` | Fetch spatial crime density & hotspot metrics |
-| `POST /intel-package` | `POST` | Export court-ready structured JSON intelligence |
-| `POST /currency/analyze` | `POST` | Execute CV pipeline verification on note image |
+| `POST /intel-package` | `POST` | Export a structured JSON summary |
 | `POST /alert` | `POST` | Trigger emergency contact dispatch (Telegram API) |
 
 ---

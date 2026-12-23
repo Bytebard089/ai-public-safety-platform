@@ -1,4 +1,4 @@
-import { useMemo, useState, useRef, useCallback, useEffect } from 'react'
+import { useMemo, useState, useRef, useEffect } from 'react'
 import './App.css'
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8000'
@@ -97,7 +97,7 @@ async function apiFetch(path, options = {}) {
         case_id: `SS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
         generated_at: new Date().toISOString(),
         generated_by: 'Scam Shield v0.2.0 (Vercel Engine)',
-        legal_notice: 'Deterministic intelligence package for cybercrime.gov.in submission.',
+        legal_notice: 'Automated draft summary to help file a report at cybercrime.gov.in. Not certified evidence.',
         mha_advisory: 'https://cybercrime.gov.in',
         helpline: '1930',
         detection_result: bodyData.analysis || clientAnalyze(bodyData.transcript || ''),
@@ -109,27 +109,6 @@ async function apiFetch(path, options = {}) {
           'Do not make any payment or share OTP.',
           'Block number and report at https://cybercrime.gov.in or call 1930.'
         ]
-      })
-    }
-  }
-  if (path === '/currency/analyze') {
-    return {
-      ok: true,
-      json: async () => ({
-        demo_note: "Architecture demonstration. EfficientNet-B3 pipeline.",
-        filename: "note_sample.jpg",
-        verdict: "LIKELY GENUINE",
-        overall_genuine_probability: 0.88,
-        checks_passed: 4,
-        total_checks: 5,
-        checks: [
-          { check: "microprint_band", confidence: 0.91, pass: true },
-          { check: "security_thread", confidence: 0.88, pass: true },
-          { check: "serial_number_format", confidence: 0.94, pass: true },
-          { check: "uv_response_pattern", confidence: 0.82, pass: true },
-          { check: "bleed_line_spacing", confidence: 0.85, pass: true }
-        ],
-        recommended_action: "Note passes automated screening."
       })
     }
   }
@@ -626,12 +605,12 @@ function IntelTab() {
 
   return (
     <section className="panel">
-      <label>Intelligence Package — court-admissible structured export</label>
+      <label>Intelligence Package — structured export</label>
 
       <div className="intel-notice">
         ⚖ All fields are deterministic and derived from citizen-provided inputs or the
         rule-based detection layer. AI-generated fields are explicitly labelled. This package
-        is designed for submission to cybercrime.gov.in and NCRB as supporting evidence.
+        is a draft summary to help you file a report at cybercrime.gov.in, not certified evidence.
       </div>
 
       <label htmlFor="intel-text">Paste call or message transcript to analyse</label>
@@ -702,186 +681,12 @@ function IntelTab() {
   )
 }
 
-/* ── TAB: Counterfeit Currency ──────────────────────────────────────────────── */
-function CurrencyTab() {
-  const [dragging, setDragging] = useState(false)
-  const [preview, setPreview] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState(null)
-  const [error, setError] = useState(null)
-  const inputRef = useRef(null)
-
-  const processFile = useCallback(async (file) => {
-    if (!file || !file.type.startsWith('image/')) {
-      setError('Please upload an image file (PNG or JPEG).')
-      return
-    }
-    setPreview(URL.createObjectURL(file))
-    setLoading(true); setResult(null); setError(null)
-    const form = new FormData()
-    form.append('file', file)
-    try {
-      const res = await apiFetch('/currency/analyze', { method: 'POST', body: form })
-      const data = await res.json()
-      setResult(data)
-    } catch {
-      setError('Could not reach the currency analysis service.')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  const onDrop = useCallback(e => {
-    e.preventDefault(); setDragging(false)
-    const file = e.dataTransfer.files[0]
-    if (file) processFile(file)
-  }, [processFile])
-
-  const verdictClass = result
-    ? result.verdict?.includes('GENUINE') ? 'genuine'
-    : result.verdict?.includes('SUSPECT') ? 'suspect'
-    : 'counterfeit'
-    : ''
-
-  const checkIcon = (pass) => pass ? '✅' : '❌'
-
-  return (
-    <section className="panel">
-      <label>Counterfeit Currency Detection — CV pipeline demonstration</label>
-      <p className="reason">
-        Upload a currency note image to run through the 5-stage verification pipeline:
-        microprint band, security thread, serial number format, UV response pattern, and bleed-line
-        spacing. Production deployment uses a trained CNN on RBI denomination specifications.
-      </p>
-
-      <div className="currency-layout">
-        <div>
-          <div
-            className={`drop-zone ${dragging ? 'drag-over' : ''}`}
-            onDragOver={e => { e.preventDefault(); setDragging(true) }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={onDrop}
-            onClick={() => inputRef.current?.click()}
-            role="button"
-            tabIndex={0}
-            onKeyDown={e => e.key === 'Enter' && inputRef.current?.click()}
-            aria-label="Upload currency note image"
-          >
-            <i className="drop-icon">🏦</i>
-            <p className="drop-title">Upload Currency Note</p>
-            <p className="drop-sub">PNG or JPEG · Drag & drop or click</p>
-            <input
-              ref={inputRef}
-              type="file"
-              accept="image/*"
-              style={{ display: 'none' }}
-              onChange={e => processFile(e.target.files[0])}
-            />
-          </div>
-
-          {preview && <img src={preview} alt="Note preview" className="preview-img" style={{ marginTop: 12 }} />}
-
-          <div className="cv-arch-note" style={{ marginTop: 14 }}>
-            <strong>Architecture note:</strong> In production this endpoint runs EfficientNet-B3
-            fine-tuned on RBI spec imagery for microprint OCR, security thread HSV analysis,
-            serial schema regex validation, fluorescent UV-frequency signature, and bleed-line
-            sub-mm measurement. CV model training requires the RBI denomination spec dataset.
-          </div>
-        </div>
-
-        <div className="currency-result">
-          {loading && <p>Running CV pipeline…</p>}
-          {error && <p className="error-text">{error}</p>}
-
-          {result && (
-            <>
-              <div className={`cv-verdict ${verdictClass}`}>
-                <span className="cv-verdict-label">Pipeline verdict</span>
-                <span className="cv-verdict-text">{result.verdict}</span>
-                <div className="cv-prob">Genuine probability: {(result.overall_genuine_probability * 100).toFixed(1)}%  ·  {result.checks_passed}/{result.total_checks} checks passed</div>
-              </div>
-
-              <div className="section-label" style={{ marginBottom: 4 }}>5-Stage verification checks</div>
-              <div className="cv-checks">
-                {result.checks.map(c => (
-                  <div key={c.check} className="cv-check-row">
-                    <span className="cv-check-icon">{checkIcon(c.pass)}</span>
-                    <span className="cv-check-name">{c.check.replace(/_/g, ' ')}</span>
-                    <span className="cv-check-conf">{(c.confidence * 100).toFixed(0)}%</span>
-                  </div>
-                ))}
-              </div>
-
-              <div style={{ fontSize: '0.78rem', fontFamily: 'var(--font-mono)', color: 'var(--ink-muted)', lineHeight: 1.5, marginTop: 4 }}>
-                ⚠ {result.demo_note}
-              </div>
-
-              <div style={{ background: 'var(--manila)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', padding: '12px 14px', fontSize: '0.82rem' }}>
-                <strong>Recommended action:</strong> {result.recommended_action}
-              </div>
-            </>
-          )}
-
-          {!result && !loading && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div className="section-label">Pipeline stages</div>
-              {['microprint_band', 'security_thread', 'serial_number_format', 'uv_response_pattern', 'bleed_line_spacing'].map(s => (
-                <div key={s} className="cv-check-row">
-                  <span className="cv-check-icon">⬜</span>
-                  <span className="cv-check-name">{s.replace(/_/g, ' ')}</span>
-                  <span className="cv-check-conf">—</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Architecture diagram */}
-      <div className="arch-wrap">
-        <span className="arch-title">System Architecture — Scam Shield v2</span>
-        <div className="arch-grid">
-          <div className="arch-col">
-            <div className="arch-col-label">Input channels</div>
-            <div className="arch-cell">📱 Citizen mobile app</div>
-            <div className="arch-cell">💬 WhatsApp / IVR</div>
-            <div className="arch-cell">🏦 Bank terminal</div>
-            <div className="arch-cell">🚔 Field officer device</div>
-          </div>
-          <div className="arch-col">
-            <div className="arch-col-label">Detection layer</div>
-            <div className="arch-cell accent">Rule engine (0ms)</div>
-            <div className="arch-cell accent">Mistral 7B / Ollama (local)</div>
-            <div className="arch-cell new">CV pipeline — currency</div>
-            <div className="arch-cell">Speech AI (roadmap)</div>
-          </div>
-          <div className="arch-col">
-            <div className="arch-col-label">Intelligence layer</div>
-            <div className="arch-cell new">Graph clustering (NetworkX)</div>
-            <div className="arch-cell new">Geo heatmap (city density)</div>
-            <div className="arch-cell new">Intel package (court-ready)</div>
-            <div className="arch-cell">MHA alert pipeline</div>
-          </div>
-          <div className="arch-col">
-            <div className="arch-col-label">Outputs</div>
-            <div className="arch-cell">Risk stamp + score</div>
-            <div className="arch-cell">Fraud ring report</div>
-            <div className="arch-cell">Cybercrime draft</div>
-            <div className="arch-cell">Telegram alert</div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
-
 /* ── Root App ───────────────────────────────────────────────────────────────── */
 const TABS = [
   { id: 'detect',   icon: '🔍', label: 'Scam Detection' },
   { id: 'graph',    icon: '🕸',  label: 'Fraud Network' },
   { id: 'geo',      icon: '🗺',  label: 'Geo Intelligence' },
   { id: 'intel',    icon: '📋',  label: 'Intel Package' },
-  { id: 'currency', icon: '💵', label: 'Counterfeit Shield' },
 ]
 
 export default function App() {
@@ -896,13 +701,12 @@ export default function App() {
           <h1>Scam Shield</h1>
           <p className="header-sub">
             Digital Public Safety Intelligence Platform — AI-powered scam detection,
-            fraud ring mapping, geospatial crime intelligence, and counterfeit currency identification.
+            fraud ring mapping and geospatial crime intelligence.
           </p>
         </div>
         <div className="header-meta">
           Case {caseId}<br />
-          Digital Public Safety<br />
-          MHA · NCRB · RBI
+          Digital Public Safety
         </div>
       </header>
 
@@ -934,11 +738,10 @@ export default function App() {
         {tab === 'graph'    && <GraphTab />}
         {tab === 'geo'      && <GeoTab />}
         {tab === 'intel'    && <IntelTab />}
-        {tab === 'currency' && <CurrencyTab />}
       </main>
 
       <footer className="footer">
-        ScamGraph · AI for Digital Public Safety · MHA + NCRB alignment ·{' '}
+        ScamGraph · AI for Digital Public Safety ·{' '}
         All sample data is synthetic — no real victim information used.
         Rule engine: Precision 1.00 · Recall 0.77 · F1 0.87 · False positive rate 0.00.
       </footer>

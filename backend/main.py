@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from dataclasses import asdict
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -224,20 +224,19 @@ def geo_analyze(req: GeoRequest):
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# NEW: Intelligence Package — court-admissible structured export
+# NEW: Intelligence Package — structured export
 # ──────────────────────────────────────────────────────────────────────────────
 
 @app.post("/intel-package")
 def build_intel_package(req: IntelPackageRequest):
     """
-    Produces a structured, deterministic intelligence package suitable for
-    submission to law enforcement or use as court-admissible evidence.
+    Produces a structured, deterministic intelligence package that helps a
+    citizen file a report. It is a draft summary, not certified evidence.
 
     Design principle: the package is NEVER generative — every field is derived
     from inputs the citizen provided or from the deterministic rule/graph layers.
     The LLM reason string is included verbatim and labelled as 'AI-assisted
-    summary, not independently verified'. This is what keeps the output legally
-    defensible without overclaiming.
+    summary, not independently verified'. This keeps rule output and AI output clearly apart.
     """
     case_id = req.case_id or f"SS-{uuid.uuid4().hex[:8].upper()}"
     now = datetime.now(timezone.utc).isoformat()
@@ -271,7 +270,7 @@ def build_intel_package(req: IntelPackageRequest):
             "This package is produced by an automated system and is intended to "
             "assist, not replace, human investigation. All AI-assisted fields are "
             "clearly labelled. Rule-based flags are deterministic and auditable. "
-            "Submit to cybercrime.gov.in or NCRB as supporting evidence only."
+            "Use it as a draft when reporting at cybercrime.gov.in; it is not certified evidence."
         ),
         "mha_advisory": "https://cybercrime.gov.in",
         "helpline": "1930",
@@ -299,91 +298,3 @@ def build_intel_package(req: IntelPackageRequest):
         ],
     }
     return package
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# NEW: Counterfeit Currency — CV pipeline architecture demonstration
-# ──────────────────────────────────────────────────────────────────────────────
-
-@app.post("/currency/analyze")
-async def currency_analyze(file: UploadFile = File(...)):
-    """
-    Counterfeit currency detection pipeline demonstration.
-
-    In a production deployment this endpoint would run a trained CNN
-    (e.g. EfficientNet-B3 fine-tuned on RBI-specification imagery) performing:
-      1. Microprint band extraction (100-dpi crop, OCR confidence threshold)
-      2. Security thread position + colour shift check (HSV analysis)
-      3. Serial number format validation (regex against RBI serial schemas)
-      4. UV-response simulation (frequency analysis of fluorescent ink areas)
-      5. Bleed-line spacing measurement (sub-mm precision with calibrated DPI)
-
-    This demo accepts any uploaded image and returns the structured schema
-    that a real pipeline would populate, with placeholder confidence scores
-    drawn from the image's basic colour statistics to show data flow.
-    Architecture is production-ready; CV model training requires the
-    RBI's denomination-specific specification dataset (not publicly available).
-    """
-    import io
-    try:
-        from PIL import Image
-        import numpy as np
-    except ImportError:
-        return {"error": "PIL / numpy not installed in this environment."}
-
-    contents = await file.read()
-    try:
-        img = Image.open(io.BytesIO(contents)).convert("RGB")
-    except Exception:
-        return {"error": "Could not decode image. Upload a PNG or JPEG."}
-
-    arr = np.array(img).astype(float)
-    # Use basic colour statistics as stand-in scores for the demo.
-    # Real pipeline: replace each with model inference output.
-    mean_brightness = float(arr.mean() / 255)
-    r_dominance = float(arr[:, :, 0].mean() / 255)
-    saturation_proxy = float((arr.max(axis=2) - arr.min(axis=2)).mean() / 255)
-
-    # Heuristic demo scores — calibrated so most uploaded images produce
-    # plausible-looking results rather than all-green or all-red.
-    microprint_conf   = round(min(0.95, mean_brightness * 1.1 + 0.2), 3)
-    thread_conf       = round(min(0.95, saturation_proxy * 1.3 + 0.3), 3)
-    serial_conf       = round(min(0.97, r_dominance * 0.9 + 0.35), 3)
-    uv_conf           = round(min(0.93, saturation_proxy * 1.1 + 0.25), 3)
-    bleed_conf        = round(min(0.96, mean_brightness * 0.8 + 0.4), 3)
-
-    checks = [
-        {"check": "microprint_band",      "confidence": microprint_conf, "pass": microprint_conf > 0.6, "note": "RBI microprint legibility threshold"},
-        {"check": "security_thread",      "confidence": thread_conf,     "pass": thread_conf > 0.55,    "note": "Security thread position & colour shift"},
-        {"check": "serial_number_format", "confidence": serial_conf,     "pass": serial_conf > 0.7,     "note": "RBI serial schema regex validation"},
-        {"check": "uv_response_pattern",  "confidence": uv_conf,         "pass": uv_conf > 0.5,         "note": "Fluorescent ink frequency signature"},
-        {"check": "bleed_line_spacing",   "confidence": bleed_conf,      "pass": bleed_conf > 0.65,     "note": "Sub-mm bleed-line measurement"},
-    ]
-
-    checks_passed = sum(1 for c in checks if c["pass"])
-    overall_genuine_probability = round(sum(c["confidence"] for c in checks) / len(checks), 3)
-    verdict = (
-        "LIKELY GENUINE" if checks_passed >= 4
-        else "SUSPECT" if checks_passed >= 2
-        else "LIKELY COUNTERFEIT"
-    )
-
-    return {
-        "demo_note": (
-            "Architecture demonstration only. Confidence scores are derived from "
-            "image colour statistics; production deployment requires a trained CV "
-            "model on RBI denomination specifications."
-        ),
-        "filename": file.filename,
-        "image_size": {"width": img.width, "height": img.height},
-        "verdict": verdict,
-        "overall_genuine_probability": overall_genuine_probability,
-        "checks_passed": checks_passed,
-        "total_checks": len(checks),
-        "checks": checks,
-        "recommended_action": (
-            "Flag for manual verification by trained bank officer."
-            if verdict != "LIKELY GENUINE"
-            else "Note passes automated screening. Manual spot-check recommended for high-value transactions."
-        ),
-    }
