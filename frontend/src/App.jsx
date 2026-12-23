@@ -28,8 +28,6 @@ const SAMPLES = [
   'Hi, this is Rohit from the electricity board. Your bill for this month is ready, you can pay it online or at the nearest office anytime this week.',
 ]
 
-const LANGUAGES = ['Hindi', 'Tamil', 'Telugu', 'Bengali', 'Marathi', 'Gujarati', 'Kannada', 'Malayalam', 'Punjabi', 'Odia', 'Assamese', 'Urdu']
-
 // Simplified India SVG path (bounding box: lon 68-98, lat 6-37)
 // We'll project lat/lon to the SVG coordinate system manually
 const INDIA_SVG_PATH = "M 195,15 L 220,18 L 245,12 L 265,20 L 280,15 L 300,25 L 310,18 L 325,28 L 330,22 L 345,30 L 355,25 L 365,38 L 375,32 L 385,42 L 390,55 L 400,50 L 410,62 L 415,70 L 420,80 L 415,90 L 425,100 L 420,115 L 430,125 L 425,140 L 430,155 L 420,165 L 415,178 L 405,188 L 395,195 L 385,205 L 370,210 L 360,220 L 345,228 L 330,235 L 315,242 L 300,248 L 285,255 L 270,262 L 255,268 L 240,272 L 225,278 L 210,282 L 195,275 L 180,268 L 165,260 L 152,252 L 140,242 L 130,230 L 125,218 L 118,205 L 112,192 L 108,178 L 105,162 L 102,148 L 100,135 L 98,120 L 100,105 L 105,92 L 108,78 L 115,66 L 122,55 L 132,46 L 142,38 L 155,30 L 168,24 L 182,18 Z"
@@ -208,11 +206,6 @@ function DetectTab() {
 
   return (
     <section className="panel">
-      <label htmlFor="lang-label">Supported languages</label>
-      <div className="lang-tags" id="lang-label">
-        {LANGUAGES.map(l => <span key={l} className="lang-tag">{l}</span>)}
-      </div>
-
       <label htmlFor="transcript">Statement — call or message text</label>
       <textarea
         id="transcript"
@@ -220,7 +213,11 @@ function DetectTab() {
         onChange={e => setText(e.target.value)}
         placeholder="Paste what was said or written here…"
         rows={9}
+        aria-describedby="language-note"
       />
+      <p id="language-note" className="language-note">
+        Works best in English; partial support for Hindi typed in English letters.
+      </p>
 
       <div className="sample-row">
         <span>Try a sample:</span>

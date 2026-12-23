@@ -277,20 +277,10 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(23,33,59,0.12);
 }
 
-/* ── Language tags ── */
-.lang-tags {
-  display: flex; flex-wrap: wrap; gap: 6px;
-  margin-bottom: 14px;
-}
-.lang-tag {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  padding: 3px 8px;
-  background: var(--navy);
-  color: var(--paper);
-  border-radius: 2px;
-  text-transform: uppercase; letter-spacing: 0.04em;
-  opacity: 0.75;
+/* ── Language note ── */
+.language-note {
+  margin: 8px 0 0;
+  font-size: 0.82rem; color: var(--ink-muted);
 }
 
 /* ── Sample row ── */
