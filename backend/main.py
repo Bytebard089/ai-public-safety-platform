@@ -249,9 +249,15 @@ def build_intel_package(req: IntelPackageRequest):
             "phrase": flag.get("phrase", ""),
         })
 
-    # Summarise cluster membership
+    # Only include rings that share a phone, account, UPI ID or case number
+    # with this transcript; unrelated rings would be false evidence.
+    transcript_lower = req.transcript.lower()
+    matching = [
+        c for c in req.clusters
+        if any(str(e).lower() in transcript_lower for e in c.get("shared_entities", []) if e)
+    ]
     cluster_summary = []
-    for i, c in enumerate(req.clusters):
+    for i, c in enumerate(matching):
         cluster_summary.append({
             "ring_id": f"RING-{i + 1:02d}",
             "linked_reports": c.get("report_ids", []),
@@ -281,7 +287,11 @@ def build_intel_package(req: IntelPackageRequest):
             "llm_score": req.analysis.get("llm_score"),
             "llm_available": req.analysis.get("llm_available", False),
             "ai_reason_string": req.analysis.get("reason", ""),
-            "ai_reason_label": "AI-assisted summary — not independently verified",
+            "ai_reason_label": (
+                "AI-assisted summary — not independently verified"
+                if req.analysis.get("llm_available")
+                else "Rule-based summary"
+            ),
             "flags": entities_in_flags,
         },
         "transcript": {

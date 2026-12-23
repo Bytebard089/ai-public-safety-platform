@@ -144,7 +144,7 @@ Transcript:
         parsed = json.loads(raw)
         return int(parsed["score"]), parsed["reason"]
     except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout):
-        return None, "Ollama not running locally — showing rule-based result only. Run `ollama serve`."
+        return None, "LLM layer not available."
     except (json.JSONDecodeError, KeyError, ValueError):
         return None, "LLM response could not be parsed — showing rule-based result only."
 
@@ -157,6 +157,15 @@ def _verdict(score: int) -> str:
     return "low"
 
 
+def _rule_reason(flags: list[Flag]) -> str:
+    """Plain-language reason built only from the rules that fired."""
+    categories = list(dict.fromkeys(f.category for f in flags))
+    if not categories:
+        return "No known scam warning signs were found. The rules can miss unusual wording, so stay cautious."
+    signs = ", ".join(c.replace("_", " ") for c in categories)
+    return f"Warning signs found: {signs}."
+
+
 def analyze(text: str, use_llm: bool = True) -> Analysis:
     rule_score, flags = _rule_scan(text)
 
@@ -167,7 +176,7 @@ def analyze(text: str, use_llm: bool = True) -> Analysis:
 
     if llm_score is None:
         final_score = rule_score
-        reason = llm_reason
+        reason = _rule_reason(flags)
         llm_available = False
     else:
         # Blend: rules are precise but narrow, LLM is broader but noisier.
